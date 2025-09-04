@@ -1,0 +1,561 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "prisma+postgres://accelerate.prisma-data.net/?api_key=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqd3RfaWQiOjEsInNlY3VyZV9rZXkiOiJza180Xzd1TFR5N0o2bjBxMjZaanZhcFgiLCJhcGlfa2V5IjoiMDFLNDdXRVM4M0g2SzBaSzRIRkcwNFlKMzQiLCJ0ZW5hbnRfaWQiOiJjYWM4NmUwNGEzYmFlYzZjYTE3MWIxOTE2Mzc0OGMwODU1ODBhMzEyMWM2ZjZhMjlmMWU2NTgwODY4MWE3MmQyIiwiaW50ZXJuYWxfc2VjcmV0IjoiODRjNjcwMmYtZWJiZC00YzkyLWE4MWMtYTY4OWNlMDIyOWZiIn0.sc2d62dyHKplaX6mKV_QPkBXRfnypv9x-3_xXjSsUX0"
+}
+
+// Enums for better type safety
+enum EmploymentStatus {
+  EMPLOYEE
+  STUDENT
+  BUSINESSMAN
+  RETIRED
+  HOUSEWIFE
+  OTHER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum IdType {
+  EMIRATES_ID
+  NATIONAL_ID
+}
+
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  UNKNOWN
+  DIVORCED
+  WIDOWED
+}
+
+enum DealingAttribute {
+  PERSONAL
+  POWER_OF_ATTORNEY
+  GUARDIAN
+}
+
+enum BeneficiaryDesignation {
+  CLIENT_HIMSELF
+  BENEFICIARIES_BELOW
+}
+
+enum FinancialAverageValue {
+  ZERO_TO_10K
+  TEN_K_TO_100K
+  HUNDRED_K_TO_1M
+  ONE_M_AND_ABOVE
+}
+
+enum TransactionFrequency {
+  ZERO_TO_ONE
+  ONE_TO_THREE
+  THREE_TO_FIVE
+  MORE_THAN_FIVE
+}
+
+enum AnnualIncomeRange {
+  LESS_THAN_100K
+  HUNDRED_K_TO_500K
+  FIVE_HUNDRED_K_TO_2_5M
+  TWO_5M_OR_MORE
+}
+
+enum InvestmentExperience {
+  NIL
+  LESS_THAN_YEAR
+  ONE_TO_THREE_YEARS
+  OVER_THREE_YEARS
+}
+
+enum InvestmentStrategy {
+  LONG_TERM
+  SHORT_TERM
+  SPECULATION
+}
+
+enum FundsSource {
+  UAE
+  DOMICILE
+  FOREIGN_COUNTRY
+}
+
+enum RelationshipDuration {
+  OVER_12_MONTHS
+  LESS_THAN_12_MONTHS
+  NO_PREVIOUS_RELATIONSHIP
+}
+
+enum SecuritiesPreference {
+  SHARIA_COMPLIANT_ONLY
+  ALL_LISTED_SECURITIES
+}
+
+enum InvestorClassification {
+  ORDINARY_INVESTOR
+  PROFESSIONAL_INVESTOR
+}
+
+enum IncomeSource {
+  SAVINGS
+  SALARY
+  REAL_ESTATE
+  INHERITANCE
+  RETIREMENT
+  FINANCIAL_MARKETS
+  OTHER
+}
+
+enum WealthSource {
+  INCOME_SAVINGS
+  LIFE_POLICY_MATURITY
+  GIFT
+  INVESTMENT_LIQUIDATION
+  PROPERTY_SALE
+  COMPANY_SALE
+  INHERITANCE
+  DIVORCE_SETTLEMENT
+  COMPANY_PROFITS
+  RETIREMENT_INCOME
+  END_OF_SERVICE
+  FIXED_DEPOSIT
+  DIVIDEND_PAYMENT
+  OTHER
+}
+
+enum TinUnavailableReason {
+  NO_TIN_ISSUED
+  UNABLE_TO_OBTAIN
+  NO_TIN_REQUIRED
+}
+
+enum MaxInvestmentPercentage {
+  LESS_THAN_1
+  ONE_TO_10
+  TEN_TO_15
+  FIFTEEN_TO_20
+  TWENTY_TO_30
+  OVER_30
+}
+
+enum InvestmentTimeHorizon {
+  UP_TO_ONE_YEAR
+  ONE_TO_THREE_YEARS
+  THREE_TO_FIVE_YEARS
+  OVER_FIVE_YEARS
+}
+
+enum EducationLevel {
+  PRIMARY_OR_LOWER
+  SECONDARY
+  DIPLOMA_OR_HIGHER
+}
+
+enum KnowledgeLevel {
+  NO_EXPERIENCE
+  MODERATE
+  EXPERT
+}
+
+enum DividendPaymentMethod {
+  INVESTOR
+  DIVIDEND_PAYMENT_AED_IBAN
+  DIVIDEND_PAYMENT_USD_IBAN
+  DIVIDEND_PAYMENT_FOREIGN_IBAN_SWIFT
+}
+
+// Main Client Information Model
+model Client {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Personal Information
+  employmentStatus      EmploymentStatus
+  fullArabicName        String
+  fullEnglishName       String
+  gender                Gender
+  passportNb            String
+  nationality           String // 3 ISO Code
+  countryOfBirth        String // 3 ISO Code
+  otherNationalitiesChecked Boolean @default(false)
+  otherNationalities    String?
+  thirdNationalityChecked Boolean @default(false)
+  thirdNationality      String?
+  idNb                  String
+  idType                IdType
+  employer              String?
+  employerAddress       String?
+  employerContact       String?
+  jobTitle              String?
+  jobCategory           Int?
+  birthDate             DateTime
+  passportExpiry        DateTime
+  idExpiry              DateTime
+  maritalStatus         MaritalStatus
+  accountType           String @default("Individual")
+
+  // Contact Details
+  phoneNb               String
+  phoneNbCountry        String
+  email                 String
+  poBox                 String
+  residentialArea       String
+  street                String
+  flatNb                String
+  city                  String
+  permanentAddress      String
+  residentInUAE         Boolean
+  country               String
+  emailVerified         Boolean @default(false)
+  phoneVerified         Boolean @default(false)
+
+  // Relationships
+  clientRelationship    ClientRelationship?
+  financialInformation  ClientFinancialInformation?
+  bankData              BankData?
+  fatcaDeclaration      FatcaDeclaration?
+  crsDeclaration        CrsDeclaration?
+  suitability           Suitability?
+  tradingMarkets        TradingMarkets?
+  mediaUploads          MediaUpload[]
+
+  @@map("clients")
+}
+
+model ClientRelationship {
+  id        String   @id @default(cuid())
+  clientId  String   @unique
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  dealingAttribute           DealingAttribute
+  beneficiaryOfAcc          BeneficiaryDesignation
+  beneficiaries             String[] // Array of beneficiary names
+  
+  // Insider Trading Compliance
+  clientLicensed            Boolean @default(false)
+  clientAuthorityLicensed   Boolean @default(false)
+  clientPartnerLicensed     Boolean @default(false)
+  insiderSymbol             String?
+  insiderAgreementAcceptance DateTime?
+
+  // Related entities
+  clientLicensedList        ClientLicensedEntity[]
+  clientAuthorityList       ClientAuthorityEntity[]
+  clientPartnerList         ClientPartnerEntity[]
+  powerOfAttorney          PowerOfAttorney?
+  guardianDetails          GuardianDetails?
+
+  @@map("client_relationships")
+}
+
+model ClientLicensedEntity {
+  id                      String              @id @default(cuid())
+  clientRelationshipId    String
+  clientRelationship      ClientRelationship  @relation(fields: [clientRelationshipId], references: [id], onDelete: Cascade)
+  
+  insiderSymbol           String
+  jobTitle                String
+
+  @@map("client_licensed_entities")
+}
+
+model ClientAuthorityEntity {
+  id                      String              @id @default(cuid())
+  clientRelationshipId    String
+  clientRelationship      ClientRelationship  @relation(fields: [clientRelationshipId], references: [id], onDelete: Cascade)
+  
+  insiderSymbol           String
+  clientJobTitle          String
+  relationshipType        String              // RENAMED from clientRelationship to avoid conflict
+  clientRelativeName      String
+
+  @@map("client_authority_entities")
+}
+
+model ClientPartnerEntity {
+  id                      String              @id @default(cuid())
+  clientRelationshipId    String
+  clientRelationship      ClientRelationship  @relation(fields: [clientRelationshipId], references: [id], onDelete: Cascade)
+  
+  partnerName             String
+  jobTitle                String
+  relationshipDetails     String
+
+  @@map("client_partner_entities")
+}
+
+model PowerOfAttorney {
+  id                                    String              @id @default(cuid())
+  clientRelationshipId                  String              @unique
+  clientRelationship                    ClientRelationship  @relation(fields: [clientRelationshipId], references: [id], onDelete: Cascade)
+
+  name                                  String
+  nationality                           String
+  birthDate                             DateTime
+  employer                              String
+  occupation                            String
+  mobile                                String
+  mobileCountry                         String
+  poBox                                 String
+  city                                  String
+  email                                 String
+  poaNumber                             String
+  placeOfIssue                          String
+  powerOfAttorneyBckSideIdMedia         String
+  powerOfAttorneyFrontSideIdMedia       String
+  powerOfAttorneyPassportMedia          String[]
+  powerOfAttorneyPoaMedia               String[]
+
+  @@map("power_of_attorney")
+}
+
+model GuardianDetails {
+  id                          String              @id @default(cuid())
+  clientRelationshipId        String              @unique
+  clientRelationship          ClientRelationship  @relation(fields: [clientRelationshipId], references: [id], onDelete: Cascade)
+
+  name                        String
+  nationality                 String
+  employer                    String
+  occupation                  String
+  mobile                      String
+  mobileCountry               String
+  poBox                       String
+  city                        String
+  email                       String
+  guardianInvestorNumber      String
+  emailVerified               Boolean @default(false)
+  mobileVerified              Boolean @default(false)
+  birthDate                   DateTime
+  guardianBckSideIdMedia      String
+  guardianFrontSideIdMedia    String
+  guardianPassportMedia       String[]
+
+  @@map("guardian_details")
+}
+
+model ClientFinancialInformation {
+  id                                        String                      @id @default(cuid())
+  clientId                                  String                      @unique
+  client                                    Client                      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  annualSpendingAvg                         BigInt
+  investmentAmount                          BigInt
+  financialAverageValue                     FinancialAverageValue
+  transactionsAmount                        TransactionFrequency
+  annualIncomeRange                         AnnualIncomeRange
+  investmentExperience                      InvestmentExperience
+  investmentStrategy                        InvestmentStrategy
+  fundsToInvest                            FundsSource
+  durationOfRelationship                   RelationshipDuration
+  securitiesAvailable                      SecuritiesPreference
+  aedWayOfTreatment                        InvestorClassification
+  clientApprovedWayOfTreatment             InvestorClassification
+  moreThan4MillionsAED                     Boolean
+  clientApproved                           Boolean
+  incomeSources                            IncomeSource[]
+  otherIncomeSources                       String?
+  sourcesOfWealth                          WealthSource[]
+  descOfSourcesOfWealth                    String
+  otherWealthSources                       String?
+  agreedOnClientFinancialInformation       Boolean
+
+  @@map("client_financial_information")
+}
+
+model BankData {
+  id          String  @id @default(cuid())
+  clientId    String  @unique
+  client      Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  bankName    String
+  accNb       String
+  branchName  String
+  iban        String
+  country     String
+  currency    String?
+  accType     String?
+
+  @@map("bank_data")
+}
+
+model FatcaDeclaration {
+  id                              String  @id @default(cuid())
+  clientId                        String  @unique
+  client                          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  usaCitizen                      Boolean
+  usaBirth                        Boolean
+  holdUsaResidence                Boolean
+  transferFundsToUsaAbility       Boolean
+  poaHolderUsaCitizen            Boolean
+  payTaxInUsa                     Boolean
+  holdTaxIdentification           Boolean
+  taxIdentificationNb             String?
+  signedW9From                    Boolean
+  provideW8BenForm                Boolean
+  holdUSGreenCard                 Boolean
+  taxLetterFatcaMedia            String?
+  agreedOnFatcaDeclaration        Boolean
+
+  @@map("fatca_declarations")
+}
+
+model CrsDeclaration {
+  id                                  String                    @id @default(cuid())
+  clientId                            String                    @unique
+  client                              Client                    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  taxResidentCountryNotUae            Boolean
+  uaeTaxResidencyScheme              Boolean
+  residentOfAnyOtherCountry          Boolean
+  spentMoreThan90DaysJurisdiction    Boolean
+  jurisdiction                       String?
+  agreedOnCommonReportingStandard    Boolean
+
+  countryOfTaxResidence              CountryOfTaxResidence[]
+
+  @@map("crs_declarations")
+}
+
+model CountryOfTaxResidence {
+  id                              String                @id @default(cuid())
+  crsDeclarationId               String
+  crsDeclaration                 CrsDeclaration        @relation(fields: [crsDeclarationId], references: [id], onDelete: Cascade)
+
+  tin                            String?
+  taxResidenceCountry            String
+  reasonIfTinUnavailable         TinUnavailableReason?
+  reasonExtendedIfTinUnavailable String?
+  taxLetterCRSMedia             String?
+  haveTaxNumber                  String
+  haveTaxResidence               String
+
+  @@map("country_of_tax_residence")
+}
+
+model Suitability {
+  id                                      String                    @id @default(cuid())
+  clientId                                String                    @unique
+  client                                  Client                    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  maxInvestmentPercentage                 MaxInvestmentPercentage
+  longestInvestmentTime                   InvestmentTimeHorizon
+  highestLevelOfEducation                 EducationLevel
+  clientHasFinQualifications             Boolean
+  financialMarketQualifications          String?
+  clientRelyOnInvestment                 Boolean
+
+  // Knowledge Levels
+  equitiesKnowledgeLevel                 KnowledgeLevel
+  derivativesKnowledgeLevel              KnowledgeLevel
+  marginTradingKnowledgeLevel            KnowledgeLevel
+  bondKnowledgeLevel                     KnowledgeLevel
+  sukukKnowledgeLevel                    KnowledgeLevel
+  commoditiesKnowledgeLevel              KnowledgeLevel
+  currenciesKnowledgeLevel               KnowledgeLevel
+  fundsKnowledgeLevel                    KnowledgeLevel
+  shortSellingKnowledgeLevel             KnowledgeLevel
+
+  // Trading Restrictions
+  notSuitableToTrade                     Boolean @default(false)
+  notSuitableToTradeMarginShortTerm      Boolean @default(false)
+  notSuitableToTradeShortSelling         Boolean @default(false)
+  agreedOnSuitability                    Boolean
+
+  // Securities Selection
+  dfmSecuritiesConfig                    SecuritiesConfig[] @relation("DFMSecurities")
+  adxSecuritiesConfig                    SecuritiesConfig[] @relation("ADXSecurities")
+
+  @@map("suitability")
+}
+
+model SecuritiesConfig {
+  id                        String        @id @default(cuid())
+  suitabilityId             String
+  
+  // Use separate optional relations for DFM and ADX
+  suitabilityDFM            Suitability?  @relation("DFMSecurities", fields: [suitabilityId], references: [id], onDelete: Cascade)
+  suitabilityADX            Suitability?  @relation("ADXSecurities", fields: [suitabilityId], references: [id], onDelete: Cascade)
+
+  market                    String // "DFM" or "ADX" - indicates which relation is active
+  allListedSecurities       Boolean
+  securitiesExcludedList    String[]
+
+  @@map("securities_config")
+}
+
+model TradingMarkets {
+  id                                String   @id @default(cuid())
+  clientId                          String   @unique
+  client                            Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // ADX Configuration
+  haveAdxNb                         Boolean
+  adxInvNb                          String?
+  adxCountryAlpha2Code             String?
+  adxCityCode                      String?
+  adxCityNameEn                    String?
+  adxBankCode                      String?
+  adxNinMedia                      String?
+  signADX                          Boolean
+
+  // DFM Configuration
+  haveDfmNb                        Boolean
+  dfmInvNb                         String?
+  dividendPaymentMethod            DividendPaymentMethod?
+  bankMethod                       String?
+  investorPrintName               String?
+  aedIBAN                         String?
+  usdIBAN                         String?
+  foreignIBAN                     String?
+  foreignSwift                    String?
+  payRouteCode                    String?
+  signDFM                         Boolean
+
+  // International Markets
+  internationalMarketAgreement     Boolean
+  internationalMarkets            String[]
+  agreedOnTradingMarkets          Boolean
+
+  @@map("trading_markets")
+}
+
+model MediaUpload {
+  id                    String   @id @default(cuid())
+  clientId              String
+  client                Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  documentType          String   // "selfie", "idBack", "idFront", "proofOfAddress", "iban", "passport", "video"
+  mediaData             String   // Base64 encoded data
+  fileName              String?
+  mimeType              String?
+  uploadedAt            DateTime @default(now())
+
+  @@map("media_uploads")
+}
+
+// Audit Trail
+model AuditLog {
+  id          String   @id @default(cuid())
+  clientId    String?
+  action      String
+  entityType  String
+  entityId    String
+  oldValues   Json?
+  newValues   Json?
+  userId      String?
+  timestamp   DateTime @default(now())
+
+  @@map("audit_logs")
+}
